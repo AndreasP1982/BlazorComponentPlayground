@@ -1,0 +1,44 @@
+@using SvgComponents.Models
+<CascadingValue Value="this">
+    <svg width="@Width" height="@Height" xmlns="http://www.w3.org/2000/svg" style="border:1px solid black">
+        @ChildContent
+    </svg>
+</CascadingValue>
+
+
+@code{
+    [Parameter] public int Width { get; set; } = 500;
+    [Parameter] public int Height { get; set; } = 500;
+
+    [Parameter] public RenderFragment ChildContent { get; set; }
+
+    // [Parameter] public EventCallback<SvgElementClickEvent> OnElementClick { get; set; }
+
+    // internal async Task NotifyClick(SvgElementClickEvent e)
+    // {
+    //     if (OnElementClick.HasDelegate)
+    //     {
+    //         await OnElementClick.InvokeAsync(e);
+    //     }
+    // }
+
+    // private Task OnSvgClick()
+    // {
+    //     return Task.CompletedTask;
+    // }
+
+
+
+
+    [Parameter] public EventCallback<SvgElementEvent> OnElementEvent { get; set; }
+
+    internal async Task Notify(SvgElementEvent e)
+    {
+        if (OnElementEvent.HasDelegate)
+        {
+            await OnElementEvent.InvokeAsync(e);
+        }
+    }
+
+
+}

@@ -1,0 +1,93 @@
+
+@using BlazorTreeServer.Models
+@using BlazorTreeServer.Algorithms
+@inject TreeBuilder TreeBuilder
+
+<svg width="@Width"
+height="@SvgHeight"
+xmlns="http://www.w3.org/2000/svg"
+style="border:1px solid #ccc; background:#fafafa">
+    @if (Root is not null)
+    {
+        @* Kanten *@
+        @foreach (var edge in _edges)
+        {
+            <line x1="@edge.X1" y1="@edge.Y1"
+            x2="@edge.X2" y2="@edge.Y2"
+            stroke="#888" stroke-width="1.5" />
+        }
+
+        @* Knoten *@
+        @foreach (var n in _nodes)
+        {
+            <g>
+                <circle cx="@n.X" cy="@n.Y" r="@NodeRadius" fill="#fff" stroke="#333" stroke-width="1.5" />
+                <text x="@n.X" y="@(n.Y + NodeRadius + 14)"
+                text-anchor="middle" font-size="12" fill="#333">@n.Id</text>
+            </g>
+        }
+    }
+</svg>
+
+@code {
+
+
+
+
+
+
+
+    [Parameter] public TreeNode Root { get; set; }
+    [Parameter] public double HorizontalSpacing { get; set; } = 100;
+    [Parameter] public double VerticalSpacing { get; set; } = 100;
+    [Parameter] public double NodeRadius { get; set; } = 14;
+    [Parameter] public double Width { get; set; } = 900;
+    [Parameter] public double Padding { get; set; } = 20;
+
+    private double SvgHeight { get; set; } = 300;
+
+    private readonly List<TreeNode> _nodes = new();
+    private readonly List<(double X1, double Y1, double X2, double Y2)> _edges = new();
+
+
+
+    protected override void OnParametersSet()
+    {
+
+
+        if (Root == null) return;
+
+        TreeBuilder.Layout(Root,
+            HorizontalSpacing,
+            VerticalSpacing,
+            centerX: Width / 2.0);
+
+
+        // Layout berechnen und horizontal in der SVG zentrieren
+        var result = ReingoldTilford.Layout(
+            Root,
+            HorizontalSpacing,
+            VerticalSpacing,
+            centerX: Width / 2.0);
+
+        _nodes.Clear();
+        _edges.Clear();
+        Enumerate(Root, null);
+
+        // Höhe anpassen
+        SvgHeight = Math.Max(result.MaxY + Padding + NodeRadius + 20, 120);
+
+        void Enumerate(TreeNode node, TreeNode parent)
+        {
+            _nodes.Add(node);
+            if (parent != null)
+            {
+                _edges.Add((parent.X, parent.Y, node.X, node.Y));
+            }
+            foreach (var ch in node.Children)
+            {
+                Enumerate(ch, node);
+            }
+        }
+    }
+}

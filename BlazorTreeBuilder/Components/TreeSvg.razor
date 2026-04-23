@@ -1,0 +1,148 @@
+﻿@using BlazorTreeBuilder.Models
+@using NewTreeBuilder
+
+
+<svg width="@SvgWidth"
+     height="@SvgHeight"
+     xmlns="http://www.w3.org/2000/svg"
+     style="border:1px solid #ccc; background:#fafafa">
+    @if (Root is not null)
+    {
+        @* <path d="@BuildCurve(100, 20, 400, 200)" stroke="blue" stroke-width="4" fill="none" /> *@
+        @* Kanten *@
+        @foreach (var edge in connections)
+        {
+            var x1 = edge.StartX;
+            var y1 = edge.StartY;
+            var x2 = edge.EndX;
+            var y2 = edge.EndY;
+
+            <path d="@BuildCurve(x1, y1, x2, y2)" stroke="black" stroke-width="2.5" fill="none" />
+
+            @* @if (edge.UseCurve)
+            {
+                <path d="@BuildCurve(edge.StartX, edge.StartY, edge.EndX, edge.EndY)" stroke="888" stroke-width="2.5" fill="none"/>
+                @* <path d="@BuildCurve(100, 20, 400, 200)" stroke="888" stroke-width="2.5" fill="none" /> *@
+        }
+        @* else
+            {
+                <line x1="@edge.StartX" y1="@edge.StartY"
+                      x2="@edge.EndX" y2="@edge.EndY"
+                      stroke="#888" stroke-width="1.5" />
+            } *@
+    }
+
+    @* Knoten *@
+    @foreach (var n in _nodes)
+    {
+        <g @onclick="() => SelectNode(n)">
+            @* <circle cx="@n.X" cy="@n.Y" r="@NodeRadius" fill="#fff" stroke="#333" stroke-width="1.5" /> *@
+            <rect x="@(n.X - NodeRadius / 2)" y="@(n.Y - NodeRadius / 2)" width="@NodeRadius" height="@NodeRadius" rx="5" ry="5" fill="#fff" stroke="#333" stroke-width="1.5" />
+            <text x="@n.X" y="@(n.Y + 5)"
+                  text-anchor="middle" font-size="12" fill="#333">@n.Item.Text</text>
+        </g>
+    }
+    }
+</svg>
+
+@code {
+    [Parameter] public TreeNode<Dummy> Root { get; set; }
+    [Parameter] public double SvgWidth { get; set; } = 900;
+    [Parameter] public double SvgHeight { get; set; } = 900;
+    [Parameter] public double NodeRadius { get; set; } = 5;
+    [Parameter] public double HorizontalSpacing { get; set; } = 100;
+    [Parameter] public double VerticalSpacing { get; set; } = 100;
+
+    [Parameter] public EventCallback<TreeNode<Dummy>> OnSelectionChanged { get; set; }
+
+    private readonly List<TreeNode<Dummy>> _nodes = new();
+    private readonly List<NodeConnection> connections = new();
+
+    private async Task SelectNode(TreeNode<Dummy> node)
+    {
+        await OnSelectionChanged.InvokeAsync(node);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Root == null) return;
+
+        TreeHelpers<Dummy>.CalculateNodePositions(Root);
+
+        List<TreeNode<Dummy>> nodes = new List<TreeNode<Dummy>>();
+
+        GetTreeList(nodes, Root, 80, 40, 40);
+
+        _nodes.Clear();
+        _nodes.AddRange(nodes);
+
+        List<NodeConnection> nodeConnections = new List<NodeConnection>();
+        // GetConnections(nodeConnections, Root);
+        GetConnections(nodeConnections, Root);
+        connections.Clear();
+        connections.AddRange(nodeConnections);
+
+        // TreeBuilder.GetTreeDimensions(Root, 80, 60, 5, 5);
+        // TreeBuilder.Layout(Root, 80);
+
+        // _nodes.Clear();
+
+        // Enumerate(Root, null, 0);
+
+        // void Enumerate(TreeNode node, TreeNode parent, int depth)
+        // {
+        //     node.X = node.Middle - 40 + 5;
+        //     node.Y = (depth * 20) + (depth + 1) * 30;
+        //     _nodes.Add(node);
+
+        //     foreach (var item in node.Children)
+        //     {
+        //         Enumerate(item, node, depth + 1);
+        //     }
+        // }
+    }
+
+    private void GetTreeList(List<TreeNode<Dummy>> nodes, TreeNode<Dummy> node, int factor, int xOffset, int yOffset)
+    {
+
+        node.X = (factor * node.X) + xOffset;
+        node.Y = (factor * node.Y) + yOffset;
+
+
+        nodes.Add(node);
+        if (node.Children.Count > 0)
+        {
+            foreach (var item in node.Children)
+            {
+                GetTreeList(nodes, item, factor, xOffset, yOffset);
+            }
+        }
+    }
+
+    private void GetConnections(List<NodeConnection> nodeConnections, TreeNode<Dummy> node)
+    {
+        if (node.Parent != null)
+        {
+            nodeConnections.Add(new NodeConnection()
+            {
+                StartX = node.Parent.X,
+                StartY = node.Parent.Y,
+                EndX = node.X,
+                EndY = node.Y
+            });
+        }
+
+        foreach (var child in node.Children)
+        {
+            GetConnections(nodeConnections, child);
+        }
+    }
+
+    private string BuildCurve(double x1, double y1, double x2, double y2)
+    {
+        var midY = (y1 + y2) / 2;
+        string path = $"M {x1},{y1} C {x1},{midY + 20} {x2},{midY - 20} {x2},{y2 - 15}";
+        // string path = $"M {x1} {y1} C {x1} {midY} {x2} {midY} {x2} {y2}";
+        return path;
+    }
+}

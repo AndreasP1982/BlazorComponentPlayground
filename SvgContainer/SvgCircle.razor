@@ -1,0 +1,17 @@
+@using SvgComponents.Models
+@inherits SvgElementBase
+
+<circle cx="@Cx" cy="@Cy" r="@R" fill="@Fill"
+        onclick="@(()=>OnClick("circle"))"
+        onmouseover="@(()=>OnMouseOver("circle"))"
+        onmousedown="@(()=>OnMouseDown("circle"))"
+        onmouseup="@(()=>OnMouseUp("circle"))"
+        class="@ClassId"
+    />
+
+@code{
+    [Parameter] public double Cx { get; set; }
+    [Parameter] public double Cy { get; set; }
+    [Parameter] public double R { get; set; }
+    [Parameter] public string Fill { get; set; } = "black";
+}

@@ -1,0 +1,22 @@
+@using SvgComponents.Models
+@inherits SvgElementBase
+
+<rect width="@Width" height="@Height" x="@X" y="@Y" rx="@RX" ry="@RY" fill="@Fill"
+      onclick="@(()=>OnClick("rect"))"
+      onmouseover="@(()=>OnMouseOver("rect"))"
+      onmousedown="@(()=>OnMouseDown("rect"))"
+      onmouseup="@(()=>OnMouseUp("rect"))"
+      class="@ClassId"
+    />
+
+@code{
+
+    [Parameter] public double Width { get; set; }
+    [Parameter] public double Height { get; set; }
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+    [Parameter] public double RX { get; set; }
+    [Parameter] public double RY { get; set; }
+    [Parameter] public string Fill { get; set; } = "blue";
+
+}

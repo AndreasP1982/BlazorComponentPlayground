@@ -1,0 +1,93 @@
+﻿@page "/index"
+@using BlazorPlayground.Models
+@using SvgComponents
+@using SvgComponents.Models
+@rendermode InteractiveServer
+
+<SvgContainer Width="400" Height="400" OnElementEvent="HandleEvent">
+    <SvgCircle Cx="50" Cy="90" Fill="blue" R="40" Id="circle1" ClassId="svgcircle" />
+    <SvgCircle Cx="150" Cy="150" Fill="blue" R="40" Id="circle2" ClassId="svgcircle" />
+    <SvgRect X="10" Y="10" Width="120" Height="30" RX="5" RY="5" Fill="lime" Id="rect1" ClassId="svgrect" />
+</SvgContainer>
+
+
+<SvgContainer Width="600" Height="600" OnElementEvent="HandleEvent">
+    @if (svgElements?.Count > 0)
+    {
+        @foreach (var item in svgElements)
+        {
+            if (item is SvgCircleDefinition circle)
+            {
+                <SvgCircle Cx="@circle.Cx" Cy="@circle.Cy" Fill="@circle.Fill" R="@circle.R" Id="@circle.Id" ClassId="svgcircle" />
+            }
+            else if (item is SvgRectDefinition rect)
+            {
+                <SvgRect X="@rect.X" Y="@rect.Y" Width="@rect.Width" Height="@rect.Height" RX="@rect.RX" RY="@rect.RY" Fill="@rect.Fill" Id="@rect.Id" ClassId="svgrect" />
+            }
+        }
+    }
+</SvgContainer>
+
+<p>Letztes Event: @LastEvent</p>
+
+<button onclick="@ButtonClick">Test</button>
+
+@code {
+    int LastMultipleOfThree = 0;
+
+    string lastClicked = string.Empty;
+
+    List<SvgElementDefinition> svgElements = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        CreateElements();
+
+    }
+
+    private void CreateElements()
+    {
+        svgElements.Add(new SvgCircleDefinition()
+        {
+            Id = "circle01",
+            Cx = 50,
+            Cy = 50,
+            R = 100,
+            Fill = "red",
+        });
+        svgElements.Add(new SvgCircleDefinition()
+        {
+            Id = "circle02",
+            Cx = 250,
+            Cy = 250,
+            R = 60,
+            Fill = "green",
+        });
+        svgElements.Add(new SvgRectDefinition()
+        {
+            Id = "rect01",
+            X = 10,
+            Y = 10,
+            Width = 120,
+            Height = 70,
+            Fill = "#124579",
+            RX = 5,
+            RY = 8
+        });
+    }
+
+
+    string LastEvent;
+
+    void HandleEvent(SvgElementEvent e)
+    {
+        LastEvent = $"{e.EventType} auf {e.Type} (ID:{e.Id})";
+    }
+
+    void ButtonClick(MouseEventArgs e)
+    {
+
+    }
+}
+
+

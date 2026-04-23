@@ -1,0 +1,120 @@
+﻿@page "/tree"
+@using BlazorTreeBuilder.Models
+@using NewTreeBuilder
+@rendermode InteractiveServer
+
+<button class="btn btn-primary" @onclick="AddRandomNode">Add Random Node</button>
+
+<div>
+    @if (SelectedNode != null)
+    {
+        <div>Selected: @SelectedNode.Item.Text</div>
+    }
+</div>
+
+<TreeSvg Root="@Root"
+         HorizontalSpacing="@HorizontalSpacing"
+         VerticalSpacing="@VerticalSpacing"
+         SvgWidth="1600"
+         NodeRadius="40"
+         OnSelectionChanged="@NodeSelectionChanged" />
+
+@code {
+    private TreeNode<Dummy> Root;
+    private double HorizontalSpacing = 100;
+    private double VerticalSpacing = 100;
+
+    private TreeNode<Dummy> SelectedNode = null;
+
+    private void NodeSelectionChanged(TreeNode<Dummy> selectedNode)
+    {
+        SelectedNode = selectedNode;
+    }
+
+    protected override void OnInitialized()
+    {
+
+        // Root = TreeBuilderLibrary.DummyData.TestTrees.CreateTestTree();
+        Root = BuildTree();
+    }
+
+    private int CountNodes(TreeNode<Dummy> node)
+    {
+        if (node.Children.Count == 0) return 1;
+
+        int count = 1;
+
+        foreach (var child in node.Children)
+        {
+            count += CountNodes(child);
+        }
+
+        return count;
+    }
+
+    private void Flatten(List<TreeNode<Dummy>> nodeList, TreeNode<Dummy> node)
+    {
+        nodeList.Add(node);
+
+        if (node.Children.Count > 0)
+        {
+            foreach (var child in node.Children)
+            {
+                Flatten(nodeList, child);
+            }
+        }
+    }
+
+    private void AddRandomNode()
+    {
+        List<TreeNode<Dummy>> nodes = new();
+
+        var nodeCount = CountNodes(Root);
+
+        Flatten(nodes, Root);
+
+        var index = Random.Shared.Next(0, nodeCount);
+
+        TreeNode<Dummy> selected = nodes[index];
+
+        selected.Children.Add(new TreeNode<Dummy>(new Dummy() { Text = $"{selected.Item.Text}-1" }, selected));
+    }
+
+    private TreeNode<Dummy> BuildTree()
+    {
+        var root = new TreeNode<Dummy>(new Dummy() { Text = "Root" }, null);
+        var a = new TreeNode<Dummy>(new Dummy() { Text = "A" }, root);
+        var b = new TreeNode<Dummy>(new Dummy() { Text = "B" }, root);
+        var c = new TreeNode<Dummy>(new Dummy() { Text = "C" }, root);
+        var d = new TreeNode<Dummy>(new Dummy() { Text = "D" }, a);
+        var e = new TreeNode<Dummy>(new Dummy() { Text = "E" }, a);
+        var f = new TreeNode<Dummy>(new Dummy() { Text = "F" }, a);
+        var g = new TreeNode<Dummy>(new Dummy() { Text = "G" }, d);
+        var h = new TreeNode<Dummy>(new Dummy() { Text = "H" }, d);
+        var i = new TreeNode<Dummy>(new Dummy() { Text = "I" }, b);
+        var j = new TreeNode<Dummy>(new Dummy() { Text = "J" }, b);
+        var k = new TreeNode<Dummy>(new Dummy() { Text = "K" }, c);
+        var l = new TreeNode<Dummy>(new Dummy() { Text = "L" }, c);
+        var m = new TreeNode<Dummy>(new Dummy() { Text = "M" }, l);
+        var n = new TreeNode<Dummy>(new Dummy() { Text = "N" }, l);
+        var o = new TreeNode<Dummy>(new Dummy() { Text = "O" }, k);
+        var p = new TreeNode<Dummy>(new Dummy() { Text = "P" }, k);
+        var q = new TreeNode<Dummy>(new Dummy() { Text = "Q" }, g);
+        var r = new TreeNode<Dummy>(new Dummy() { Text = "R" }, h);
+        var s = new TreeNode<Dummy>(new Dummy() { Text = "S" }, h);
+        var t = new TreeNode<Dummy>(new Dummy() { Text = "T" }, j);
+
+        root.Children.AddRange(new[] { a, b, c });
+        a.Children.AddRange(new[] { d, e, f });
+        b.Children.AddRange(new[] { i, j });
+        c.Children.AddRange(new[] { k, l });
+        d.Children.AddRange(new[] { g, h });
+        l.Children.AddRange(new[] { m, n });
+        k.Children.AddRange(new[] { o, p });
+        g.Children.Add(q);
+        h.Children.AddRange(new[] { r, s });
+        j.Children.Add(t);
+
+        return root;
+    }
+}

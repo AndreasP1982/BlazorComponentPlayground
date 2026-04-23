@@ -1,0 +1,93 @@
+
+@page "/"
+@using BlazorTreeServer.Components
+@rendermode InteractiveServer
+
+<h1>Tidy Tree (Reingold–Tilford) – Blazor Server + SVG</h1>
+
+<div style="margin: 0.5rem 0;">
+    <label style="margin-right:1rem;">
+        Horizontal spacing:
+        <input type="number" step="10" style="width:6rem"
+        @bind="HorizontalSpacing" />
+    </label>
+    <label style="margin-right:1rem;">
+        Vertical spacing:
+        <input type="number" step="10" style="width:6rem"
+        @bind="VerticalSpacing" />
+    </label>
+    <button class="btn btn-primary" @onclick="Recalc">Neu berechnen</button>
+</div>
+
+<TreeSvg Root="@Root"
+HorizontalSpacing="@HorizontalSpacing"
+VerticalSpacing="@VerticalSpacing"
+Width="900"
+NodeRadius="14"
+Padding="20" />
+
+@code {
+
+
+    private Models.TreeNode Root;
+    private double HorizontalSpacing = 100;
+    private double VerticalSpacing = 100;
+
+    protected override void OnInitialized()
+    {
+        BuildSampleTree();
+    }
+
+    private void BuildSampleTree()
+    {
+        Root = new Models.TreeNode { Id = "Root" };
+
+        var a = new Models.TreeNode { Id = "A" };
+        var b = new Models.TreeNode { Id = "B" };
+        var c = new Models.TreeNode { Id = "C" };
+        var d = new Models.TreeNode { Id = "D" };
+        var e = new Models.TreeNode { Id = "E" };
+        var f = new Models.TreeNode { Id = "F" };
+        var g = new Models.TreeNode { Id = "G" };
+        var h = new Models.TreeNode { Id = "H" };
+        var i = new Models.TreeNode { Id = "I" };
+        var j = new Models.TreeNode { Id = "J" };
+        var k = new Models.TreeNode { Id = "K" };
+        var l = new Models.TreeNode { Id = "L" };
+        var m = new Models.TreeNode { Id = "M" };
+        var n = new Models.TreeNode { Id = "N" };
+        var o = new Models.TreeNode { Id = "O" };
+
+        Root.Children.Add(a);
+        Root.Children.Add(b);
+        Root.Children.Add(c);
+
+        b.Children.Add(d);
+        b.Children.Add(e);
+
+        c.Children.Add(f);
+        c.Children.Add(g);
+
+
+
+        f.Children.Add(k);
+
+        k.Children.Add(l);
+        k.Children.Add(m);
+        k.Children.Add(n);
+
+        n.Children.Add(o);
+
+        g.Children.Add(h);
+
+        h.Children.Add(i);
+
+        h.Children.Add(j);
+
+    }
+
+    private void Recalc()
+    {
+        StateHasChanged();
+    }
+}
