@@ -1,0 +1,10 @@
+.rect{
+    stroke: black;
+    transform: scale(100%);
+    transform-origin: 75 40;
+}
+
+.rect:hover{
+    transform-origin: 75 40;
+    transform: scale(110%);
+}
