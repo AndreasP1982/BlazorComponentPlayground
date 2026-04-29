@@ -1,0 +1,27 @@
+.svgcircle {
+    stroke: black;
+    transition: 2s;
+}
+
+    .svgcircle:hover {
+        stroke: blue;
+        stroke-width: 3;
+    }
+
+    .svgcircle:active {
+        stroke: red;
+    }
+
+.svgrect {
+    stroke: black;
+    transition: 2s;
+}
+
+    .svgrect:hover {
+        stroke: blue;
+        stroke-width: 3;
+    }
+
+    .svgrect:active {
+        stroke: red;
+    }

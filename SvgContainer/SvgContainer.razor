@@ -9,6 +9,7 @@
 @code{
     [Parameter] public int Width { get; set; } = 500;
     [Parameter] public int Height { get; set; } = 500;
+    [Parameter] public SvgElementBase Selected { get; set; } = null;
 
     [Parameter] public RenderFragment ChildContent { get; set; }
 

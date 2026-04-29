@@ -59,30 +59,3 @@ h1:focus {
     text-align: start;
 }
 
-.svgcircle{
-    stroke: black;
-    transform: scale(1); 
-}
-
-.svgcircle:hover {
-    stroke: blue;
-    stroke-width: 3;
-    transform-origin: center;
-    transform: scale(1.1);
-}
-
-.svgcircle:active{
-    stroke: red;
-}
-
-.svgrect {
-    stroke: black;
-    transform: scale(1);
-}
-
-.svgrect:hover{
-    stroke: blue;
-    stroke-width:3;
-    transform-origin: center;
-    transform: scale(90%);
-}
