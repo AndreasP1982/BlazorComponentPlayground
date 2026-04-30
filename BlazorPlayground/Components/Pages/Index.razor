@@ -18,11 +18,11 @@
         {
             if (item is SvgCircleDefinition circle)
             {
-                <SvgCircle Cx="@circle.Cx" Cy="@circle.Cy" Fill="@circle.Fill" R="@circle.R" Id="@circle.Id" ClassId="svgcircle" HoverScale="3.2" UseHoverScale="true" />
+                <SvgCircle Cx="@circle.Cx" Cy="@circle.Cy" Fill="@circle.Fill" R="@circle.R" Id="@circle.Id" ClassId="svgcircle" HoverScale="1.2" UseHoverScale="true" />
             }
             else if (item is SvgRectDefinition rect)
             {
-                <SvgRect X="@rect.X" Y="@rect.Y" Width="@rect.Width" Height="@rect.Height" RX="@rect.RX" RY="@rect.RY" Fill="@rect.Fill" Id="@rect.Id" ClassId="svgrect" />
+                <SvgRect X="@rect.X" Y="@rect.Y" Width="@rect.Width" Height="@rect.Height" RX="@rect.RX" RY="@rect.RY" Fill="@rect.Fill" Id="@rect.Id" ClassId="svgrect" HoverScale="1.8" UseHoverScale="true" />
             }
         }
     }

@@ -1,15 +1,22 @@
 @using SvgComponents.Models
 @inherits SvgElementBase
 
-<rect width="@Width" height="@Height" x="@X" y="@Y" rx="@RX" ry="@RY" fill="@Fill"
+<rect width="@currentWidth" height="@currentHeight" x="@currentX" y="@currentY" rx="@RX" ry="@RY" fill="@Fill"
       onclick="@(()=>OnClick("rect"))"
       onmouseover="@(()=>OnMouseOver("rect"))"
+      onmouseout="@(() => OnMouseOut("circle"))"
       onmousedown="@(()=>OnMouseDown("rect"))"
       onmouseup="@(()=>OnMouseUp("rect"))"
       class="@ClassId"
     />
 
 @code{
+    private double currentWidth;
+    private double currentHeight;
+    private double currentX;
+    private double currentY;
+    private double centerX;
+    private double centerY;
 
     [Parameter] public double Width { get; set; }
     [Parameter] public double Height { get; set; }
@@ -19,4 +26,35 @@
     [Parameter] public double RY { get; set; }
     [Parameter] public string Fill { get; set; } = "blue";
 
+    protected override Task OnInitializedAsync()
+    {
+        centerX = X + (Width / 2);
+        centerY = Y + (Height / 2);
+        currentWidth = Width;
+        currentHeight = Height;
+        currentX = X;
+        currentY = Y;
+        return base.OnInitializedAsync();
+    }
+
+    protected override Task OnMouseOut(string type)
+    {
+        currentWidth = Width;
+        currentHeight = Height;
+        currentX = X;
+        currentY = Y;
+        return Notify(type, "mouseover");
+    }
+
+    protected override Task OnMouseOver(string type)
+    {
+        if (UseHoverScale)
+        {
+            currentHeight = Height * HoverScale;
+            currentWidth = Width * HoverScale;
+            currentX = centerX - (currentWidth / 2);
+            currentY = centerY - (currentHeight / 2);
+        }
+        return Notify(type, "mouseover");
+    }
 }
