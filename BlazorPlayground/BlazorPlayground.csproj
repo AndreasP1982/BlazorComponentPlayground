@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SvgContainer\SvgComponents.csproj" />
+    <ProjectReference Include="..\SvgFramework\SvgFramework.csproj" />
   </ItemGroup>
 
 </Project>

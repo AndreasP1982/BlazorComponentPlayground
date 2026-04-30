@@ -1,0 +1,86 @@
+@using SvgFramework.Components
+
+<h3>SVG Framework Demo</h3>
+
+<SvgRenderer Scene="@scene" />
+
+<p>Selected: @scene.SelectedElements.Count</p>
+
+@code {
+    SvgScene scene = new()
+    {
+        SelectionMode = SelectionMode.Multiple
+    };
+
+    protected override void OnInitialized()
+    {
+        scene.OnSelectionChanged += selection =>
+        {
+            Console.WriteLine($"Selected: {selection.Count}");
+            InvokeAsync(StateHasChanged);
+        };
+
+        var rect = new RectNode
+        {
+            X = 50,
+            Y = 50,
+            Width = 100,
+            Height = 80,
+            Attributes = new() { ["fill"] = "blue" }
+        };
+
+        rect.OnClick = e =>
+        {
+            rect.Attributes["fill"] = "red";
+            StateHasChanged();
+        };
+
+        var circle = new CircleNode
+        {
+            Cx = 300,
+            Cy = 150,
+            R = 40,
+            Attributes = new() { ["fill"] = "green" }
+        };
+
+        circle.OnMouseOver = e =>
+        {
+            circle.Attributes["fill"] = "orange";
+            StateHasChanged();
+        };
+
+        circle.OnMouseOut = e =>
+        {
+            circle.Attributes["fill"] = "green";
+            StateHasChanged();
+        };
+
+        var path = new PathNode
+        {
+            Data = "M 100 100 L 200 100 L 150 200 Z",
+            Attributes = new() { ["fill"] = "purple" }
+        };
+
+        path.OnClick = e =>
+        {
+            path.Attributes["fill"] = "red";
+            StateHasChanged();
+        };
+
+        path.OnMouseOver = e =>
+        {
+            path.Attributes["fill"] = "green";
+            StateHasChanged();
+        };
+
+        path.OnMouseOut = e =>
+        {
+            path.Attributes["fill"] = "purple";
+            StateHasChanged();
+        };
+
+        scene.Root.Children.Add(rect);
+        scene.Root.Children.Add(circle);
+        scene.Root.Children.Add(path);
+    }
+}

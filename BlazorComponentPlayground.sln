@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TreeBuilderLibrary", "TreeB
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TreeLayoutTester", "TreeLayoutTester\TreeLayoutTester.csproj", "{14FB2412-2717-504A-A38E-FD5C152BB8CF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SvgFramework", "SvgFramework\SvgFramework.csproj", "{7B2AAA99-8EF9-4E58-AED4-27F319CBE9A6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,10 @@ Global
 		{14FB2412-2717-504A-A38E-FD5C152BB8CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14FB2412-2717-504A-A38E-FD5C152BB8CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14FB2412-2717-504A-A38E-FD5C152BB8CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B2AAA99-8EF9-4E58-AED4-27F319CBE9A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B2AAA99-8EF9-4E58-AED4-27F319CBE9A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B2AAA99-8EF9-4E58-AED4-27F319CBE9A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B2AAA99-8EF9-4E58-AED4-27F319CBE9A6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

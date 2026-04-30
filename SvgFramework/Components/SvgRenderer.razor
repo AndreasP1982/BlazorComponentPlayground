@@ -1,0 +1,127 @@
+<!-- Components/SvgRenderer.razor -->
+@using Microsoft.AspNetCore.Components.Rendering
+@using Microsoft.AspNetCore.Components.Web
+
+<svg width="800" height="600"
+     style="border:1px solid gray">
+    @RenderNode(Scene.Root)
+</svg>
+
+@code {
+    [Parameter] public SvgScene Scene { get; set; } = default!;
+
+    RenderFragment RenderNode(SvgNode node) => builder =>
+    {
+        int seq = 0;
+
+        switch (node)
+        {
+            case GroupNode:
+                builder.OpenElement(seq++, "g");
+                break;
+
+            case RectNode rect:
+                builder.OpenElement(seq++, "rect");
+                builder.AddAttribute(seq++, "x", rect.X);
+                builder.AddAttribute(seq++, "y", rect.Y);
+                builder.AddAttribute(seq++, "width", rect.Width);
+                builder.AddAttribute(seq++, "height", rect.Height);
+                break;
+
+            case CircleNode circle:
+                builder.OpenElement(seq++, "circle");
+                builder.AddAttribute(seq++, "cx", circle.Cx);
+                builder.AddAttribute(seq++, "cy", circle.Cy);
+                builder.AddAttribute(seq++, "r", circle.R);
+                break;
+
+            case LineNode line:
+                builder.OpenElement(seq++, "line");
+                builder.AddAttribute(seq++, "x1", line.X1);
+                builder.AddAttribute(seq++, "y1", line.Y1);
+                builder.AddAttribute(seq++, "x2", line.X2);
+                builder.AddAttribute(seq++, "y2", line.Y2);
+                break;
+
+            case PathNode path:
+                builder.OpenElement(seq++, "path");
+                builder.AddAttribute(seq++, "d", path.Data);
+                break;
+        }
+
+        // Attributes
+        builder.AddMultipleAttributes(seq++, node.Attributes);
+
+        if (Scene.IsSelected(node))
+        {
+            builder.AddAttribute(seq++, "stroke", "orange");
+            builder.AddAttribute(seq++, "stroke-width", "3");
+        }
+
+        // Events
+        BindEvents(builder, node, ref seq);
+
+        // Children
+        foreach (var child in node.Children)
+        {
+            builder.AddContent(seq++, RenderNode(child));
+        }
+
+        builder.CloseElement();
+    };
+
+    void BindEvents(RenderTreeBuilder builder, SvgNode node, ref int seq)
+    {
+        builder.AddAttribute(seq++, "onclick",
+            EventCallback.Factory.Create<MouseEventArgs>(this, e =>
+            {
+                HandleSelection(node, e);
+                node.OnClick?.Invoke(new SvgMouseEvent(e, node));
+
+            }));
+
+        builder.AddAttribute(seq++, "onmouseover",
+            EventCallback.Factory.Create<MouseEventArgs>(this, e =>
+                node.OnMouseOver?.Invoke(new SvgMouseEvent(e, node))));
+
+        builder.AddAttribute(seq++, "onmouseout",
+            EventCallback.Factory.Create<MouseEventArgs>(this, e =>
+                node.OnMouseOut?.Invoke(new SvgMouseEvent(e, node))));
+
+        builder.AddAttribute(seq++, "onmousedown",
+            EventCallback.Factory.Create<MouseEventArgs>(this, e =>
+                node.OnMouseDown?.Invoke(new SvgMouseEvent(e, node))));
+
+        builder.AddAttribute(seq++, "onmouseup",
+            EventCallback.Factory.Create<MouseEventArgs>(this, e =>
+                node.OnMouseUp?.Invoke(new SvgMouseEvent(e, node))));
+    }
+
+    void HandleSelection(SvgNode node, MouseEventArgs e)
+    {
+        bool ctrl = e.CtrlKey;
+        bool shif = e.ShiftKey;
+
+        if (Scene.SelectionMode == SelectionMode.Single)
+        {
+            Scene.Select(node);
+        }
+        else
+        {
+            if (ctrl)
+            {
+                Scene.ToggleSelection(node);
+            }
+            else if (shif)
+            {
+                Scene.Select(node, additive: true);
+            }
+            else
+            {
+                Scene.Select(node);
+            }
+        }
+
+        StateHasChanged();
+    }
+}

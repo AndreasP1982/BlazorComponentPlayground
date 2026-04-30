@@ -4,7 +4,7 @@ namespace SvgComponents.Models;
 
 public abstract class SvgElementBase : ComponentBase
 {
-    [CascadingParameter] public SvgContainer Parent { get; set; }
+    [CascadingParameter] public SvgScene Parent { get; set; }
     [Parameter] public string Id { get; set; }
     [Parameter] public string ClassId { get; set; }
     [Parameter] public double HoverScale { get; set; }
