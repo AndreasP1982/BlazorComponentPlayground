@@ -1,5 +1,6 @@
+@using SvgComponents.Extensions
 @using SvgComponents.Models
-@inherits SvgElementBase
+@inherits SvgSelectableElement
 
 
 <circle cx="@Cx" cy="@Cy" r="@originalR" fill="@Fill"
@@ -8,8 +9,8 @@
         onmouseout="@(() => OnMouseOut("circle"))"
         onmousedown="@(() => OnMouseDown("circle"))"
         onmouseup="@(() => OnMouseUp("circle"))"
-        onselect="@(() => OnSelected("cirlce"))"
-        class="@ClassId" />
+        class="@GetClassString()"
+        style="@GetStyleString()" />
 
 
 @code {
@@ -20,8 +21,14 @@
     [Parameter] public double R { get; set; }
     [Parameter] public string Fill { get; set; } = "black";
 
+
     protected override Task OnInitializedAsync()
     {
+        // this.WithOpacity("0.2")
+        //     .WithStrokeWidth("5");
+
+        IsSelectable = true;
+
         originalR = R;
         return base.OnInitializedAsync();
     }
@@ -35,10 +42,10 @@
     protected override Task OnMouseOver(string type)
     {
         // originalR = R * 2;
-        if (UseHoverScale)
-        {
-            originalR = R * HoverScale;
-        }
+        // if (UseHoverScale)
+        // {
+        //     originalR = R * HoverScale;
+        // }
         return Notify(type, "mouseover");
     }
 }

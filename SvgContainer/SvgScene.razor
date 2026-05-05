@@ -5,13 +5,35 @@
     </svg>
 </CascadingValue>
 
+<p>Childrencount: @children.Count</p>
+<p>Selected: @Selected?.Id</p>
 
 @code{
     [Parameter] public int Width { get; set; } = 500;
     [Parameter] public int Height { get; set; } = 500;
-    [Parameter] public SvgElementBase Selected { get; set; } = null;
+    [Parameter] public SvgSelectableElement Selected { get; set; } = null;
+    [Parameter] public Dictionary<string, object> Styles { get; set; } = new();
 
     [Parameter] public RenderFragment ChildContent { get; set; }
+
+    private List<SvgElement> children = new();
+
+    public void RegisterChild(SvgElement element)
+    {
+        if (!children.Contains(element))
+        {
+            children.Add(element);
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            StateHasChanged();
+        }
+    }
+
 
     // [Parameter] public EventCallback<SvgElementClickEvent> OnElementClick { get; set; }
 
@@ -28,8 +50,44 @@
     //     return Task.CompletedTask;
     // }
 
+    [Parameter] public EventCallback<SvgSelectableElement> OnSelectionChanged { get; set; }
 
+    internal async Task NotifySelectionChanged(SvgSelectableElement element)
+    {
+        if (element != null && Selected != element)
+        {
+            SetSingleSelection(element);
 
+            if (OnSelectionChanged.HasDelegate)
+            {
+                await OnSelectionChanged.InvokeAsync(element);
+            }
+
+            StateHasChanged();
+        }
+    }
+
+    private void SetSingleSelection(SvgSelectableElement element)
+    {
+        element.IsSelected = true;
+
+        children.ForEach(x =>
+        {
+            if (x != null && x != element && x is SvgSelectableElement selectableElement)
+            {
+                selectableElement.IsSelected = false;   
+            }
+        });
+
+        // if (Selected != null && Selected != element)
+        // {
+        //     Selected.IsSelected = false;
+        // }
+        // if (element != null)
+        // {
+        //     element.IsSelected = true;
+        // }
+    }
 
     [Parameter] public EventCallback<SvgElementEvent> OnElementEvent { get; set; }
 

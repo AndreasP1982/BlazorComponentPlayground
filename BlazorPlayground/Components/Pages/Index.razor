@@ -4,21 +4,21 @@
 @using SvgComponents.Models
 @rendermode InteractiveServer
 
-<SvgContainer Width="400" Height="400" OnElementEvent="HandleEvent">
-    <SvgCircle Cx="50" Cy="90" Fill="blue" R="40" Id="circle1" ClassId="svgcircle" />
-    <SvgCircle Cx="150" Cy="150" Fill="blue" R="40" Id="circle2" ClassId="svgcircle" />
+<SvgScene Width="400" Height="400" OnElementEvent="HandleEvent" OnSelectionChanged="HandleSelectionChanged">
+    <SvgCircle Cx="50" Cy="90" Fill="blue" R="40" Id="circle1" DefaultClassId="svgcircle" SelectedClassId="svgselected" />
+    <SvgCircle Cx="150" Cy="150" Fill="blue" R="40" Id="circle2" DefaultClassId="svgcircle" SelectedClassId="svgselected" />
     <SvgRect X="10" Y="10" Width="120" Height="30" RX="5" RY="5" Fill="lime" Id="rect1" ClassId="svgrect" />
-</SvgContainer>
+</SvgScene>
 
 
-<SvgContainer Width="600" Height="600" OnElementEvent="HandleEvent">
+<SvgScene Width="600" Height="600" OnElementEvent="HandleEvent">
     @if (svgElements?.Count > 0)
     {
         @foreach (var item in svgElements)
         {
             if (item is SvgCircleDefinition circle)
             {
-                <SvgCircle Cx="@circle.Cx" Cy="@circle.Cy" Fill="@circle.Fill" R="@circle.R" Id="@circle.Id" ClassId="svgcircle" HoverScale="1.2" UseHoverScale="true" />
+                <SvgCircle Cx="@circle.Cx" Cy="@circle.Cy" Fill="@circle.Fill" R="@circle.R" Id="@circle.Id" DefaultClassId="svgcircle" />
             }
             else if (item is SvgRectDefinition rect)
             {
@@ -26,9 +26,10 @@
             }
         }
     }
-</SvgContainer>
+</SvgScene>
 
 <p>Letztes Event: @LastEvent</p>
+<p>Selected: @SelectedId</p>
 
 <button onclick="@ButtonClick">Test</button>
 
@@ -78,10 +79,16 @@
 
 
     string LastEvent;
+    string SelectedId;
 
     void HandleEvent(SvgElementEvent e)
     {
         LastEvent = $"{e.EventType} auf {e.Type} (ID:{e.Id})";
+    }
+
+    void HandleSelectionChanged(SvgSelectableElement selected)
+    {
+        SelectedId = selected?.Id;
     }
 
     void ButtonClick(MouseEventArgs e)

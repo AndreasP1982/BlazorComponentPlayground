@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace SvgComponents.Services;
 
-public class SvgStylingService : ISvgStylingService
+public class SvgStylingService
 {
 
+
+    
 }
